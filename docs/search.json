@@ -1,0 +1,198 @@
+[
+  {
+    "objectID": "visualizations.html",
+    "href": "visualizations.html",
+    "title": "Análisis de Ruido Urbano",
+    "section": "",
+    "text": "import pandas as pd\nimport altair as alt\n\nalt.theme.enable('fivethirtyeight')\n\nThemeRegistry.enable('fivethirtyeight')"
+  },
+  {
+    "objectID": "visualizations.html#cómo-cambian-los-niveles-de-ruido-a-lo-largo-de-un-mes-completo",
+    "href": "visualizations.html#cómo-cambian-los-niveles-de-ruido-a-lo-largo-de-un-mes-completo",
+    "title": "Análisis de Ruido Urbano",
+    "section": "¿Cómo cambian los niveles de ruido a lo largo de un mes completo?",
+    "text": "¿Cómo cambian los niveles de ruido a lo largo de un mes completo?\n\nPreparación de datos\n\n# Clasificamos las horas\ndf_hora_promedio = df_final.groupby('Hora')['Medición (dB)'].mean().reset_index()\n\norden_franjas = ['Madrugada', 'Mañana', 'Tarde', 'Noche']\n\ndf_fondo = pd.DataFrame({\n    'inicio': [0, 6, 12, 18],\n    'fin': [6, 12, 18, 24],\n    'Franja': ['Madrugada', 'Mañana', 'Tarde', 'Noche']\n})\n\n\n\nFondo por franjas horarias\n\n# Colores diferentes para diferenciar los horarios \nfondo_sombras = alt.Chart(df_fondo).mark_rect(opacity=0.1).encode(\n    x='inicio:Q',\n    x2='fin:Q',\n    color=alt.Color(\n        'Franja:N',\n        scale=alt.Scale(domain=orden_franjas, scheme='category10'),\n        legend=alt.Legend(title=\"Fase\", orient='right', labelFontSize=10)\n    )\n)\n\n\n\nLínea de tendencia\n\n# Linea de tendencia en los diferentes horas \nlinea_tendencia = alt.Chart(df_hora_promedio).mark_line(\n    color='#1a1a1a',\n    strokeWidth=2.5,\n    interpolate='monotone'\n).encode(\n    x=alt.X('Hora:Q', title=None, scale=alt.Scale(domain=[0, 23])),\n    y=alt.Y(\n        'Medición (dB):Q',\n        title='dB Promedio',\n        scale=alt.Scale(zero=False, domain=[60, 78])\n    )\n)\n\n\n\nPuntos\n\n# Puntos de la medicion horaria \npuntos_detalle = alt.Chart(df_hora_promedio).mark_circle(size=50).encode(\n    x='Hora:Q',\n    y='Medición (dB):Q',\n    tooltip=[\n        alt.Tooltip('Hora:Q', title='Hora'),\n        alt.Tooltip('Medición (dB):Q', title='dB promedio')\n    ],\n    color=alt.Color(\n        'Medición (dB):Q',\n        scale=alt.Scale(scheme='magma'),\n        legend=None\n    )\n)\n\n\n\nGráfico combinado\n\n# Union de graficos\ngrafico_linea = (fondo_sombras + linea_tendencia + puntos_detalle).properties(\n    width=575,\n    height=200,\n    title=alt.TitleParams(\"Ritmo y Densidad Acústica\", fontSize=16)\n)\n\n\n\nMapa de calor\n\n# Transformamos las fechas a su typo correspondiente\ndf_final['Fecha'] = pd.to_datetime(df_final['Fecha'], errors='coerce')\ndf_final['Fecha_Etiqueta'] = df_final['Fecha'].dt.strftime('%d-%m')\n\n# Creamos el mapa de calor\nmapa_calor = alt.Chart(df_final).mark_rect().encode(\n    x=alt.X('Hora:O', title='Hora (0-23)', axis=alt.Axis(labelAngle=0)),\n    y=alt.Y('Fecha_Etiqueta:O', title='Día/Mes'),\n    color=alt.Color('Medición (dB):Q', title='dB', scale=alt.Scale(scheme='magma')),\n    tooltip=['Fecha_Etiqueta', 'Hora', 'Medición (dB)']\n).properties(\n    width=575,\n    height=280\n)\n\n\n\nDashbord final\n\n# Cnfiguramos label y title \ndashboard_final = (grafico_linea & mapa_calor).configure_axis(\n    labelFontSize=9,\n    titleFontSize=11\n)\n\ndashboard_final\n\n\n\n\n\n\n\n\n\nConclusión\nEl análisis del ritmo y densidad acústica evidencia un patrón diario claramente estructurado. A partir de las 6:00 a.m. el nivel de ruido se incrementa de forma abrupta, manteniéndose por encima de los 70 dB durante aproximadamente 16 horas continuas, lo que indica una exposición prolongada a niveles de ruido.\nEl mapa de calor muestra que el único periodo de disminución significativa del ruido ocurre entre la 1:00 a.m. y las 5:00 a.m., considerado como la principal ventana de descanso acústico. No obstante, se observan eventos aislados de ruido en horas nocturnas, lo que sugiere interrupciones puntuales del silencio.\nLa zona presenta una exposición acústica constante durante el día, con un único periodo reducido de baja intensidad en la madrugada, reflejando un entorno urbano de alta carga sonora sostenida."
+  },
+  {
+    "objectID": "visualizations.html#hay-una-diferencia-significativa-en-los-decibeles-según-el-estado-del-cielo-soleado-lluvia-niebla",
+    "href": "visualizations.html#hay-una-diferencia-significativa-en-los-decibeles-según-el-estado-del-cielo-soleado-lluvia-niebla",
+    "title": "Análisis de Ruido Urbano",
+    "section": "¿Hay una diferencia significativa en los decibeles según el estado del cielo (soleado, lluvia, niebla)?",
+    "text": "¿Hay una diferencia significativa en los decibeles según el estado del cielo (soleado, lluvia, niebla)?\n\nBase del gráfico\n\nbase = alt.Chart(df_final).encode(\n    y=alt.Y('Clima:N', title=None, sort='-x'),\n    x=alt.X(\n        'Medición (dB):Q',\n        title='Nivel de Ruido (dB)',\n        scale=alt.Scale(zero=False)\n    )\n)\n\n\n\nPuntos (todos los datos)\n\npuntos_fondo = base.mark_tick(opacity=0.3, size=15).encode(\n    color=alt.condition(\n        'datum[\"Medición (dB)\"] &gt; 70',\n        alt.value('#e74c3c'),\n        alt.value('#b2babb')\n    )\n)\n\n\n\nPromedio por clima\n\nbarras_promedio = base.mark_tick(\n    color='#1a1a1a',\n    thickness=4,\n    size=35\n).encode(\n    x='mean(Medición (dB)):Q',\n    tooltip=[\n        alt.Tooltip('Clima:N'),\n        alt.Tooltip(\n            'mean(Medición (dB)):Q',\n            title='Ruido Promedio (dB)',\n            format='.1f'\n        )\n    ]\n)\n\n\n\nLínea de umbral\n\nlinea_umbral = alt.Chart(\n    pd.DataFrame({'Umbral': [70]})\n).mark_rule(\n    color='#e74c3c',\n    strokeDash=[5, 5],\n    strokeWidth=2,\n    opacity=0.6\n).encode(\n    x='Umbral:Q'\n)\n\n\n\ncombinado\n\ngrafico_clima_impacto = (\n    puntos_fondo + barras_promedio + linea_umbral\n).properties(\n    width=800,\n    height=500,\n    title=alt.TitleParams(\n        \"Impacto del Clima en la Contaminación Acústica\",\n        subtitle=\"La línea roja marca el umbral de 70 dB\"\n    )\n)\n\n\n\nEstilo final\n\ngrafico_clima_impacto = grafico_clima_impacto.configure_axisX(\n    gridOpacity=0.4,\n    gridDash=[2, 2]\n).configure_axisY(\n    labelColor='#1a1a1a',\n    labelFontSize=11,\n    labelFontWeight='bold'\n).configure_view(\n    stroke=None\n)\ngrafico_clima_impacto \n\n\n\n\n\n\n\n\n\nConclusión\nEl análisis comparativo de los diferentes estados climáticos evidencia que el ruido en la zona no depende de las condiciones atmosféricas. Incluso en escenarios como la niebla moderada, los niveles promedio superan los 70 dB, alcanzando valores similares o superiores a los observados en días despejados o soleados.\nAunque en condiciones de lluvia ligera se observa una mayor dispersión hacia valores más bajos, los promedios de todas las categorías climáticas se mantienen cercanos al umbral de riesgo.\nLa contaminación acústica se mantiene constante independientemente del estado del clima, lo que confirma que su origen está asociado principalmente a la actividad urbana y no a factores naturales."
+  },
+  {
+    "objectID": "visualizations.html#cuáles-son-las-horas-pico-de-ruido-y-existe-un-ciclo-diario-predecible",
+    "href": "visualizations.html#cuáles-son-las-horas-pico-de-ruido-y-existe-un-ciclo-diario-predecible",
+    "title": "Análisis de Ruido Urbano",
+    "section": "¿Cuáles son las “horas pico” de ruido y existe un ciclo diario predecible?",
+    "text": "¿Cuáles son las “horas pico” de ruido y existe un ciclo diario predecible?\n\nMapa de Calor\n\n# Asegurar formato de fecha\ndf_final['Fecha'] = pd.to_datetime(df_final['Fecha'])\n\n# Mapa de calor semanal de ruido\nheatmap_semanal = alt.Chart(df_final).mark_rect().encode(\n    x=alt.X('Hora:O', title='Hora del Día', axis=alt.Axis(labelAngle=0)),\n    y=alt.Y(\n        'day(Fecha):O',\n        title='Día de la Semana',\n        sort=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']\n    ),\n    color=alt.Color(\n        'mean(Medición (dB)):Q',\n        title='Ruido Promedio (dB)',\n        scale=alt.Scale(scheme='magma', domain=[60, 75])\n    ),\n    tooltip=[\n        alt.Tooltip('day(Fecha):N', title='Día'),\n        alt.Tooltip('Hora:O', title='Hora'),\n        alt.Tooltip('mean(Medición (dB)):Q', format='.1f', title='Promedio dB'),\n        alt.Tooltip('count():Q', title='Muestras')\n    ]\n).properties(\n    width=800,\n    height=200,\n    title=\"Patrón Semanal de Contaminación Acústica\"\n)\n\n\n# Área con gradiente\narea_elegante = alt.Chart(df_final).mark_area(\n    line={'color':'#2c3e50'},\n    color=alt.Gradient(\n        gradient='linear',\n        stops=[\n            alt.GradientStop(color='#3498db', offset=0),\n            alt.GradientStop(color='#e74c3c', offset=1)\n        ],\n        x1=1, x2=1, y1=1, y2=0\n    ),\n    interpolate='monotone',\n    opacity=0.6\n).encode(\n    x=alt.X('Hora:O', title='Hora del Día', axis=alt.Axis(labelAngle=0, grid=False)),\n    y=alt.Y('mean(Medición (dB)):Q', title='Ruido Promedio (dB)', scale=alt.Scale(domain=[60, 75])),\n    tooltip=['Hora:O', alt.Tooltip('mean(Medición (dB)):Q', format='.1f')]\n)\n\n# Puntos\npuntos = area_elegante.mark_point(color='#2c3e50', size=40)\n\n# Línea de umbral\nlinea_salud = alt.Chart(pd.DataFrame({'y': [70]})).mark_rule(\n    color='#c0392b',\n    strokeDash=[4, 4]\n).encode(y='y:Q')\n\n# Gráfico final\ngrafica_pro = area_elegante + puntos + linea_salud\n\n\n# Unión vertical de gráficos\ngrafica_1 = grafica_pro & heatmap_semanal\n\n\n# Unión verti\ngrafica_1.configure_axis(\n    labelFontSize=11,\n    titleFontSize=12,\n    labelColor='#7f8c8d',\n    titleColor='#2c3e50',\n    grid=False\n).configure_view(\n    stroke=None\n)\n\n\n\n\n\n\n\n\n\nConclusión\nEl análisis del patrón semanal del ruido evidencia una relación directa con la actividad humana. Durante los días laborales, el nivel de ruido supera los 70 dB desde aproximadamente las 6:00 a.m., manteniéndose elevado a lo largo del día debido al tráfico y las actividades comerciales.\nEn contraste, durante el fin de semana se observa un cambio en el comportamiento, con un desplazamiento del ruido hacia horas más nocturnas, especialmente entre la noche del viernes y la madrugada del sábado, lo que refleja dinámicas asociadas al ocio.\nLa contaminación acústica presenta un patrón claramente estructurado por los horarios de la ciudad, con mayor actividad en días laborables y un comportamiento más nocturno durante el fin de semana."
+  },
+  {
+    "objectID": "visualizations.html#existe-una-correlación-directa-entre-la-temperatura-y-el-ruido-registrado",
+    "href": "visualizations.html#existe-una-correlación-directa-entre-la-temperatura-y-el-ruido-registrado",
+    "title": "Análisis de Ruido Urbano",
+    "section": "¿Existe una correlación directa entre la temperatura y el ruido registrado?",
+    "text": "¿Existe una correlación directa entre la temperatura y el ruido registrado?\n\nVisualización de la Densidad de Eventos: Relación entre Temperatura Ambiente y Contaminación Sonora\n\n# 1. El cuerpo central: Mapa de densidad (Heatmap) con Tooltip\nmain = alt.Chart(df_final).mark_rect().encode(\n    x=alt.X('Temperatura (°C):Q', bin=alt.Bin(maxbins=30), title='Temperatura (°C)'),\n    y=alt.Y('Medición (dB):Q', bin=alt.Bin(maxbins=30), title='Ruido (dB)'),\n    color=alt.Color('count():Q', scale=alt.Scale(scheme='viridis'), title='Densidad'),\n    tooltip=[\n        alt.Tooltip('count():Q', title='Registros en este bloque'),\n        alt.Tooltip('mean(Medición (dB)):Q', format='.1f', title='Ruido Promedio'),\n        alt.Tooltip('mean(Temperatura (°C)):Q', format='.1f', title='Temp Promedio')\n    ]\n).properties(width=600, height=400)\n\n# 2. Histograma Superior con Tooltip (Valores de Temperatura)\ntop = alt.Chart(df_final).mark_bar(color='#440154').encode(\n    x=alt.X('Temperatura (°C):Q', bin=alt.Bin(maxbins=30), axis=None),\n    y=alt.Y('count():Q', title=None, axis=None),\n    # Añadimos tooltip aquí\n    tooltip=[\n        alt.Tooltip('count():Q', title='Total de registros'),\n        alt.Tooltip('Temperatura (°C):Q', bin=alt.Bin(maxbins=30), title='Rango de Temp')\n    ]\n).properties(width=600, height=60)\n\n# 3. Histograma Lateral con Tooltip (Valores de Ruido)\nright = alt.Chart(df_final).mark_bar(color='#fde725').encode(\n    y=alt.Y('Medición (dB):Q', bin=alt.Bin(maxbins=30), axis=None),\n    x=alt.X('count():Q', title=None, axis=None),\n    # Añadimos tooltip aquí\n    tooltip=[\n        alt.Tooltip('count():Q', title='Total de registros'),\n        alt.Tooltip('Medición (dB):Q', bin=alt.Bin(maxbins=30), title='Rango de Ruido')\n    ]\n).properties(width=80, height=400)\n\n# 4. Ensamble Final\ncorrelacion_grafica = alt.vconcat(\n    top,\n    alt.hconcat(main, right),\n    spacing=5\n).configure_view(\n    stroke=None\n).properties(\n    title={\n        \"text\": \"Análisis de Correlación Interactivo\",\n        \"anchor\": \"start\",\n        \"fontSize\": 20\n    }\n)\n\ncorrelacion_grafica\n\n\n\n\n\n\n\n\n\nConclusión\nEl análisis de la relación entre temperatura y ruido mediante el mapa de calor muestra que la mayor concentración de registros se presenta alrededor de los 17 °C, manteniéndose el nivel de ruido cercano a los 70 dB. Los histogramas complementarios confirman que, a pesar de las variaciones de temperatura a lo largo del día, el ruido urbano se mantiene constante y elevado."
+  },
+  {
+    "objectID": "visualizations.html#de-qué-manera-afectan-las-lluvias-intensas-a-los-niveles-acústicos-de-la-zona",
+    "href": "visualizations.html#de-qué-manera-afectan-las-lluvias-intensas-a-los-niveles-acústicos-de-la-zona",
+    "title": "Análisis de Ruido Urbano",
+    "section": "¿De qué manera afectan las lluvias intensas a los niveles acústicos de la zona?",
+    "text": "¿De qué manera afectan las lluvias intensas a los niveles acústicos de la zona?\n\nSegmentación de Precipitaciones\n\ndef cat_precip(p):\n    if p == 0:      return 'Sin lluvia'\n    elif p &lt; 0.5:   return 'Ligera'\n    elif p &lt; 1.0:   return 'Moderada'\n    else:           return 'Fuerte'\n\ndf_final = df_final.copy()  # evita el SettingWithCopyWarning\ndf_final['lluvia_cat'] = df_final['Precipitaciones (mm)'].apply(cat_precip)\n\n# Verificar\nprint(df_final['lluvia_cat'].value_counts())\nprint(\"Nulls:\", df_final['lluvia_cat'].isna().sum())\n\nlluvia_cat\nSin lluvia    326\nLigera        247\nModerada      101\nFuerte         70\nName: count, dtype: int64\nNulls: 0\n\n\n\n\nGrafico de Boxplot\n\norden_lluvia = ['Sin lluvia', 'Ligera', 'Moderada', 'Fuerte']\n\nboxplot = alt.Chart(df_final).mark_boxplot(\n    size=50,\n    extent='min-max'\n).encode(\n    x=alt.X('lluvia_cat:N', title='Intensidad de Lluvia', sort=orden_lluvia),\n    y=alt.Y('Medición (dB):Q', title='Nivel de ruido (dB)',\n            scale=alt.Scale(zero=False, domain=[50, 90])),\n    color=alt.Color('lluvia_cat:N', legend=None,\n                    scale=alt.Scale(scheme='set2')),\n    tooltip=[\n        alt.Tooltip('lluvia_cat:N', title='Tipo de lluvia'),\n        alt.Tooltip('Medición (dB):Q', title='dB', format='.2f')\n    ]\n)\n\numbral = alt.Chart(pd.DataFrame({'y': [70]})).mark_rule(\n    color='red', strokeDash=[5, 5], strokeWidth=2\n).encode(y='y:Q')\n\ngrafico_final = (boxplot + umbral).properties(\n    width=600,\n    height=450,\n    title=\"3. Factor Lluvia: Distribución por Intensidad\"\n).configure_view(\n    stroke=None\n).configure_axis(\n    gridColor='#e0e0e0',\n    labelFontSize=12,\n    titleFontSize=14\n)\n\ngrafico_final\n\n\n\n\n\n\n\n\n\nConclusión\nLos resultados muestran que la lluvia no reduce el ruido ambiental. Independientemente del nivel de precipitación, el ruido se mantiene cercano a los 70 dB, lo que evidencia una alta persistencia del nivel sonoro urbano. Además, la lluvia tiende a disminuir los momentos de menor ruido, generando un ambiente más constante debido al impacto del agua y al contacto de los vehículos con el pavimento mojado. La contaminación acústica en la zona analizada está principalmente asociada al tráfico y la actividad humana, por lo que no depende de las condiciones climáticas."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Análisis de Ruido Ambiental y Variabilidad Climática",
+    "section": "",
+    "text": "La contaminación acústica en las ciudades suele pasar desapercibida porque no se ve, pero eso no significa que no afecte. El ruido constante del tráfico, las construcciones o la actividad urbana termina acumulándose y tiene consecuencias reales en la vida de las personas. Puede provocar estrés continuo, dificultades para dormir y, en general, un deterioro en la calidad de vida.\nPor eso, monitorear el ruido de forma constante es clave. Solo así se puede entender cómo se comporta en distintos espacios y momentos, y tomar decisiones que ayuden a mejorar el entorno urbano y el bienestar de quienes viven en él."
+  },
+  {
+    "objectID": "index.html#contexto-del-problema",
+    "href": "index.html#contexto-del-problema",
+    "title": "Análisis de Ruido Ambiental y Variabilidad Climática",
+    "section": "",
+    "text": "La contaminación acústica en las ciudades suele pasar desapercibida porque no se ve, pero eso no significa que no afecte. El ruido constante del tráfico, las construcciones o la actividad urbana termina acumulándose y tiene consecuencias reales en la vida de las personas. Puede provocar estrés continuo, dificultades para dormir y, en general, un deterioro en la calidad de vida.\nPor eso, monitorear el ruido de forma constante es clave. Solo así se puede entender cómo se comporta en distintos espacios y momentos, y tomar decisiones que ayuden a mejorar el entorno urbano y el bienestar de quienes viven en él."
+  },
+  {
+    "objectID": "index.html#motivación-del-análisis",
+    "href": "index.html#motivación-del-análisis",
+    "title": "Análisis de Ruido Ambiental y Variabilidad Climática",
+    "section": "2. Motivación del Análisis",
+    "text": "2. Motivación del Análisis\nEste proyecto nace de la necesidad de entender no solo el ruido como una constante urbana, sino como un fenómeno influenciado por el entorno físico. Factores climáticos como la temperatura, la lluvia o la neblina no solo afectan la propagación física del sonido, sino que también modifican el comportamiento humano y el flujo del tráfico. El sensor nos permite cruzar estos datos para descubrir patrones que no son evidentes a simple vista."
+  },
+  {
+    "objectID": "index.html#preguntas-analíticas",
+    "href": "index.html#preguntas-analíticas",
+    "title": "Análisis de Ruido Ambiental y Variabilidad Climática",
+    "section": "3. Preguntas Analíticas",
+    "text": "3. Preguntas Analíticas\nPara este estudio, nos planteamos las siguientes interrogantes:\n\n¿Cómo cambian los niveles de ruido a lo largo de un mes completo?\n\n¿Cuáles son las “horas pico” de ruido y existe un ciclo diario predecible?\n¿Hay una diferencia significativa en los decibeles según el estado del cielo (soleado, lluvia, niebla)?\n¿Existe una correlación directa entre la temperatura y el ruido registrado?\n\n¿De qué manera afectan las lluvias intensas a los niveles acústicos de la zona?"
+  },
+  {
+    "objectID": "index.html#descripción-de-los-datos",
+    "href": "index.html#descripción-de-los-datos",
+    "title": "Análisis de Ruido Ambiental y Variabilidad Climática",
+    "section": "4. Descripción de los Datos",
+    "text": "4. Descripción de los Datos\nEl análisis integra dos fuentes de datos principales correspondientes al periodo del 1 al 31 de marzo de 2026 de la Ciudad de Cuenca:\n\n\n\n\n\n\n\n\n\nDataset\nDescripción\nRegistros\nVariables Clave\n\n\n\n\nIERSE\nMediciones acústicas en tiempo real\n[Cada 20 min.]\ndB, Fecha, Hora\n\n\nClima\nCondiciones meteorológicas horarias\n[Cada 1h.]\nTemp (°C), Precipitación (mm), Tipo de Clima\n\n\n\nResumen del Periodo:\n\nRuido: Rango entre 46.87 dB y 86.99 dB.\nTemperatura: Oscilación entre 1.8 °C y 21.2 °C."
+  },
+  {
+    "objectID": "index.html#estructura-del-proyecto",
+    "href": "index.html#estructura-del-proyecto",
+    "title": "Análisis de Ruido Ambiental y Variabilidad Climática",
+    "section": "5. Estructura del Proyecto",
+    "text": "5. Estructura del Proyecto\nPuedes explorar el desarrollo completo del análisis a través de las siguientes secciones:\n\nLimpieza y Preparación de Datos: Proceso de unificación de datasets y tratamiento de valores atípicos.\nVisualización de Datos: Exploración visual profunda y respuestas a las preguntas analíticas."
+  },
+  {
+    "objectID": "data_cleaning.html",
+    "href": "data_cleaning.html",
+    "title": "Análisis de Ruido Urbano",
+    "section": "",
+    "text": "import pandas as pd\nimport altair as alt"
+  },
+  {
+    "objectID": "data_cleaning.html#importación-de-librerías",
+    "href": "data_cleaning.html#importación-de-librerías",
+    "title": "Análisis de Ruido Urbano",
+    "section": "",
+    "text": "import pandas as pd\nimport altair as alt"
+  },
+  {
+    "objectID": "data_cleaning.html#configuración-de-altair",
+    "href": "data_cleaning.html#configuración-de-altair",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Configuración de Altair",
+    "text": "Configuración de Altair\n\n# Desactivar el límite máximo de filas de Altair \nalt.data_transformers.disable_max_rows()\n\nDataTransformerRegistry.enable('default')"
+  },
+  {
+    "objectID": "data_cleaning.html#cargar-de-datos",
+    "href": "data_cleaning.html#cargar-de-datos",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Cargar de datos",
+    "text": "Cargar de datos\n\n# Cargar los datos\ndf_ruido = pd.read_csv('Ruido_con_NaN.csv')\ndf_clima = pd.read_csv('Clima - Hoja 1.csv')"
+  },
+  {
+    "objectID": "data_cleaning.html#base-de-datos",
+    "href": "data_cleaning.html#base-de-datos",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Base de datos",
+    "text": "Base de datos\n\n# Visualizacón de la base de datos de ruido\ndf_ruido.head() \n\n\n\n\n\n\n\n\nFecha\nHora\nMedición (dB)\n\n\n\n\n0\n2026-03-01\n0\nNaN\n\n\n1\n2026-03-01\n1\n70.240000\n\n\n2\n2026-03-01\n2\n73.225000\n\n\n3\n2026-03-01\n3\n75.103333\n\n\n4\n2026-03-01\n4\n73.073333\n\n\n\n\n\n\n\n\n# Visualizacón de la base de datos del clima\ndf_clima.head() \n\n\n\n\n\n\n\n\nFecha\nHora\nTemperatura (°C)\nClima\nPrecipitaciones (mm)\n\n\n\n\n0\n2026-03-01\n0:00\n12,7\nLluvia moderada a intervalos\n0\n\n\n1\n2026-03-01\n1:00\n12,4\nLluvia moderada a intervalos\n0\n\n\n2\n2026-03-01\n2:00\n12,3\nLluvia moderada a intervalos\n0\n\n\n3\n2026-03-01\n3:00\n12,2\nLluvia moderada a intervalos\n0\n\n\n4\n2026-03-01\n4:00\n11,9\nNeblina\n0"
+  },
+  {
+    "objectID": "data_cleaning.html#informacion-de-los-datos-de-ruido",
+    "href": "data_cleaning.html#informacion-de-los-datos-de-ruido",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Informacion de los datos de ruido",
+    "text": "Informacion de los datos de ruido\n\n# Informacion de los datos\ndf_ruido.info()\n\n&lt;class 'pandas.DataFrame'&gt;\nRangeIndex: 744 entries, 0 to 743\nData columns (total 3 columns):\n #   Column         Non-Null Count  Dtype  \n---  ------         --------------  -----  \n 0   Fecha          744 non-null    str    \n 1   Hora           744 non-null    int64  \n 2   Medición (dB)  647 non-null    float64\ndtypes: float64(1), int64(1), str(1)\nmemory usage: 17.6 KB"
+  },
+  {
+    "objectID": "data_cleaning.html#informacion-de-los-datos-climáticos",
+    "href": "data_cleaning.html#informacion-de-los-datos-climáticos",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Informacion de los datos climáticos",
+    "text": "Informacion de los datos climáticos\n\n# Información los datos\ndf_clima.info()\n\n&lt;class 'pandas.DataFrame'&gt;\nRangeIndex: 744 entries, 0 to 743\nData columns (total 5 columns):\n #   Column                Non-Null Count  Dtype\n---  ------                --------------  -----\n 0   Fecha                 744 non-null    str  \n 1   Hora                  744 non-null    str  \n 2   Temperatura (°C)      744 non-null    str  \n 3   Clima                 744 non-null    str  \n 4   Precipitaciones (mm)  744 non-null    str  \ndtypes: str(5)\nmemory usage: 29.2 KB"
+  },
+  {
+    "objectID": "data_cleaning.html#preparación-de-datos-ruido",
+    "href": "data_cleaning.html#preparación-de-datos-ruido",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Preparación de datos (Ruido)",
+    "text": "Preparación de datos (Ruido)\n\n# Preparar el dataset de Ruido\ndf_ruido['Fecha'] = pd.to_datetime(df_ruido['Fecha'])"
+  },
+  {
+    "objectID": "data_cleaning.html#preparación-de-datos-clima",
+    "href": "data_cleaning.html#preparación-de-datos-clima",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Preparación de datos (Clima)",
+    "text": "Preparación de datos (Clima)\n\n# Preparar el dataset de Clima\n# Procedemos a darle el typo correspondiente y a cambiar las comas por puntos\ndf_clima['Temperatura (°C)'] = pd.to_numeric(\n    df_clima['Temperatura (°C)'].astype(str).str.replace(',', '.'),\n    errors='coerce'\n)\n\ndf_clima['Precipitaciones (mm)'] = pd.to_numeric(\n    df_clima['Precipitaciones (mm)'].astype(str).str.replace(',', '.'),\n    errors='coerce'\n)\n\ndf_clima['Fecha'] = pd.to_datetime(df_clima['Fecha'], errors='coerce')\n\ndf_clima['Hora'] = pd.to_datetime(df_clima['Hora'], errors='coerce').dt.hour\n\nC:\\Users\\carlo\\AppData\\Local\\Temp\\ipykernel_10788\\3993632116.py:15: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.\n  df_clima['Hora'] = pd.to_datetime(df_clima['Hora'], errors='coerce').dt.hour"
+  },
+  {
+    "objectID": "data_cleaning.html#unión-de-datasets",
+    "href": "data_cleaning.html#unión-de-datasets",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Unión de datasets",
+    "text": "Unión de datasets\n\n# Unión de ambos datasets\ndf_final = pd.merge(df_ruido, df_clima, on=['Fecha', 'Hora'], how='left')"
+  },
+  {
+    "objectID": "data_cleaning.html#conteo-de-valores-nan",
+    "href": "data_cleaning.html#conteo-de-valores-nan",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Conteo de valores NaN",
+    "text": "Conteo de valores NaN\n\n# Conteo de valores NaN\nnulos_antes = df_final['Medición (dB)'].isna().sum()\n\nprint(f\"Total de registros: {len(df_final)}\")\nprint(f\"Cantidad de valores NaN (horas sin datos de ruido): {nulos_antes}\")\n\nTotal de registros: 744\nCantidad de valores NaN (horas sin datos de ruido): 97"
+  },
+  {
+    "objectID": "data_cleaning.html#promedio-global-de-ruido",
+    "href": "data_cleaning.html#promedio-global-de-ruido",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Promedio global de ruido",
+    "text": "Promedio global de ruido\n\n# Calcular el promedio global de ruido para rellenar los valores faltantes\nmedia_ruido = df_final['Medición (dB)'].mean()\n\nprint(f\"El promedio global de ruido del mes es: {media_ruido:.2f} dB\")\n\nEl promedio global de ruido del mes es: 69.01 dB"
+  },
+  {
+    "objectID": "data_cleaning.html#imputación-de-valores-faltantes",
+    "href": "data_cleaning.html#imputación-de-valores-faltantes",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Imputación de valores faltantes",
+    "text": "Imputación de valores faltantes\n\n# Rellenar los valores NaN con esta media\ndf_final['Medición (dB)'] = df_final['Medición (dB)'].fillna(media_ruido)"
+  },
+  {
+    "objectID": "data_cleaning.html#verificación-de-imputación",
+    "href": "data_cleaning.html#verificación-de-imputación",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Verificación de imputación",
+    "text": "Verificación de imputación\n\n# Comprobar que no hay nan\nnulos_despues = df_final['Medición (dB)'].isna().sum()\n\nprint(f\"Cantidad de valores NaN después de la imputación: {nulos_despues}\")\n\nCantidad de valores NaN después de la imputación: 0"
+  },
+  {
+    "objectID": "data_cleaning.html#vista-previa-del-dataset-final",
+    "href": "data_cleaning.html#vista-previa-del-dataset-final",
+    "title": "Análisis de Ruido Urbano",
+    "section": "Vista previa del dataset final",
+    "text": "Vista previa del dataset final\n\n# Mostrar las primeras filas para verificar\ndf_final.head()\n\n\n\n\n\n\n\n\nFecha\nHora\nMedición (dB)\nTemperatura (°C)\nClima\nPrecipitaciones (mm)\n\n\n\n\n0\n2026-03-01\n0\n69.005443\n12.7\nLluvia moderada a intervalos\n0.0\n\n\n1\n2026-03-01\n1\n70.240000\n12.4\nLluvia moderada a intervalos\n0.0\n\n\n2\n2026-03-01\n2\n73.225000\n12.3\nLluvia moderada a intervalos\n0.0\n\n\n3\n2026-03-01\n3\n75.103333\n12.2\nLluvia moderada a intervalos\n0.0\n\n\n4\n2026-03-01\n4\n73.073333\n11.9\nNeblina\n0.0"
+  },
+  {
+    "objectID": "trabajo.html",
+    "href": "trabajo.html",
+    "title": "Proyecto Final",
+    "section": "",
+    "text": "import pandas as pd\nimport altair as alt\n\n\n# Desactivar el límite máximo de filas de Altair por si el dataset final es grande\nalt.data_transformers.disable_max_rows()\n\nDataTransformerRegistry.enable('default')\n\n\n\n# 1. Cargar los datos\ndf_ruido = pd.read_csv('Ruido_con_NaN.csv')\ndf_clima = pd.read_csv('Clima - Hoja 1.csv')\n\n\n# 2. Preparar el dataset de Ruido\ndf_ruido['Fecha'] = pd.to_datetime(df_ruido['Fecha'])\n\n\n# 3. Preparar el dataset de Clima\ndf_clima['Temperatura (°C)'] = pd.to_numeric(df_clima['Temperatura (°C)'].astype(str).str.replace(',', '.'), errors='coerce')\ndf_clima['Precipitaciones (mm)'] = pd.to_numeric(df_clima['Precipitaciones (mm)'].astype(str).str.replace(',', '.'), errors='coerce')\ndf_clima['Fecha'] = pd.to_datetime(df_clima['Fecha'], errors='coerce')\ndf_clima['Hora'] = pd.to_datetime(df_clima['Hora'], errors='coerce').dt.hour\n\nC:\\Users\\carlo\\AppData\\Local\\Temp\\ipykernel_15740\\2658992014.py:5: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.\n  df_clima['Hora'] = pd.to_datetime(df_clima['Hora'], errors='coerce').dt.hour\n\n\n\n# 4. Unir (Merge) ambos datasets\ndf_final = pd.merge(df_ruido, df_clima, on=['Fecha', 'Hora'], how='left')\n\n\n# 5. CONTEO DE VALORES NaN\nnulos_antes = df_final['Medición (dB)'].isna().sum()\nprint(f\"Total de registros: {len(df_final)}\")\nprint(f\"Cantidad de valores NaN (horas sin datos de ruido): {nulos_antes}\")\n\nTotal de registros: 744\nCantidad de valores NaN (horas sin datos de ruido): 97\n\n\n\n# 1. Calcular el promedio global de ruido (ignora automáticamente los NaN al calcular)\nmedia_ruido = df_final['Medición (dB)'].mean()\nprint(f\"El promedio global de ruido del mes es: {media_ruido:.2f} dB\")\n\nEl promedio global de ruido del mes es: 69.01 dB\n\n\n\n# 2. Rellenar (imputar) los valores NaN con esta media\ndf_final['Medición (dB)'] = df_final['Medición (dB)'].fillna(media_ruido)\n\n\n# 3. Comprobar que el trabajo se hizo correctamente\nnulos_despues = df_final['Medición (dB)'].isna().sum()\nprint(f\"Cantidad de valores NaN después de la imputación: {nulos_despues}\")\n\nCantidad de valores NaN después de la imputación: 0\n\n\n\n# Mostrar las primeras filas para verificar\ndf_final.head()\n\n\n\n\n\n\n\n\nFecha\nHora\nMedición (dB)\nTemperatura (°C)\nClima\nPrecipitaciones (mm)\n\n\n\n\n0\n2026-03-01\n0\n69.005443\n12.7\nLluvia moderada a intervalos\n0.0\n\n\n1\n2026-03-01\n1\n70.240000\n12.4\nLluvia moderada a intervalos\n0.0\n\n\n2\n2026-03-01\n2\n73.225000\n12.3\nLluvia moderada a intervalos\n0.0\n\n\n3\n2026-03-01\n3\n75.103333\n12.2\nLluvia moderada a intervalos\n0.0\n\n\n4\n2026-03-01\n4\n73.073333\n11.9\nNeblina\n0.0\n\n\n\n\n\n\n\n\ndf_final.to_csv(\"df_final.csv\", index=False)\n\n\nimport altair as alt\nimport pandas as pd\n\n# 1. Configuración de estilo\nalt.theme.enable('fivethirtyeight')\n\n# 2. Preparación de datos\ndf_hora_promedio = df_final.groupby('Hora')['Medición (dB)'].mean().reset_index()\norden_franjas = ['Madrugada', 'Mañana', 'Tarde', 'Noche']\ndf_fondo = pd.DataFrame({\n    'inicio': [0, 6, 12, 18],\n    'fin': [6, 12, 18, 24],\n    'Franja': ['Madrugada', 'Mañana', 'Tarde', 'Noche']\n})\n\n# 3. GRÁFICA 1: RITMO ACÚSTICO (Versión Compacta)\nfondo_sombras = alt.Chart(df_fondo).mark_rect(opacity=0.1).encode(\n    x='inicio:Q',\n    x2='fin:Q',\n    color=alt.Color('Franja:N', \n                    scale=alt.Scale(domain=orden_franjas, scheme='category10'), \n                    legend=alt.Legend(title=\"Fase\", orient='right', labelFontSize=10))\n)\n\nlinea_tendencia = alt.Chart(df_hora_promedio).mark_line(\n    color='#1a1a1a', strokeWidth=2.5, interpolate='monotone'\n).encode(\n    x=alt.X('Hora:Q', title=None, scale=alt.Scale(domain=[0, 23])),\n    y=alt.Y('Medición (dB):Q', title='dB Promedio', scale=alt.Scale(zero=False, domain=[60, 78]))\n)\n\npuntos_detalle = alt.Chart(df_hora_promedio).mark_circle(size=50).encode(\n    x='Hora:Q',\n    y='Medición (dB):Q',\n    color=alt.Color('Medición (dB):Q', scale=alt.Scale(scheme='magma'), legend=None)\n)\n\n# Altura reducida a 180\ngrafico_linea = (fondo_sombras + linea_tendencia + puntos_detalle).properties(\n    width=700, height=180, title=alt.TitleParams(\"Ritmo y Densidad Acústica\", fontSize=16)\n)\n\n# 4. GRÁFICA 2: MAPA DE CALOR (Versión Compacta)\ndf_final['Fecha_Etiqueta'] = df_final['Fecha'].dt.strftime('%d-%m') # Fecha más corta\n\nmapa_calor = alt.Chart(df_final).mark_rect().encode(\n    x=alt.X('Hora:O', title='Hora (0-23)', axis=alt.Axis(labelAngle=0)),\n    y=alt.Y('Fecha_Etiqueta:O', title='Día/Mes'),\n    color=alt.Color('Medición (dB):Q', title='dB', scale=alt.Scale(scheme='magma')),\n    tooltip=['Fecha_Etiqueta', 'Hora', 'Medición (dB)']\n).properties(\n    width=700, height=280 # Altura reducida a 280\n)\n\n# 5. JUNTAR Y CONFIGURAR\ndashboard_final = (grafico_linea & mapa_calor).configure_axis(\n    labelFontSize=9,\n    titleFontSize=11\n)\n\ndashboard_final.display()\n\n\n\n\n\n\n\n\nimport altair as alt\n\n# 1. Configuración de estilo\nalt.theme.enable('fivethirtyeight')\n\n# 2. CREACIÓN DEL GRÁFICO DE DISPERSIÓN + REGRESIÓN\nbase = alt.Chart(df_final).encode(\n    x=alt.X('Temperatura (°C):Q', title='Temperatura (°C)', scale=alt.Scale(zero=False)),\n    y=alt.Y('Medición (dB):Q', title='Nivel de Ruido (dB)', scale=alt.Scale(zero=False))\n)\n\n# Capa 1: Los puntos (con un color suave para que no saturen)\npuntos = base.mark_circle(size=60, opacity=0.4).encode(\n    color=alt.Color('Momento_Dia:N', title='Momento del Día', scale=alt.Scale(scheme='set1')),\n    tooltip=['Fecha', 'Hora', 'Temperatura (°C)', 'Medición (dB)', 'Clima']\n)\n\n# Capa 2: La línea de tendencia (Regresión lineal)\n# Esto le dice al profe si a más calor hay más ruido o no\nlinea_tendencia = base.transform_regression('Temperatura (°C)', 'Medición (dB)').mark_line(\n    color='#2c3e50', \n    strokeWidth=4\n)\n\n# Combinar\ngrafico_temperatura_ruido = (puntos + linea_tendencia).properties(\n    width=850,\n    height=500,\n    title=alt.TitleParams(\n        \"¿Influye el Clima en el Ruido?\", \n        subtitle=\"Relación entre Temperatura y Decibelios con línea de tendencia\"\n    )\n).interactive() # ¡Para que puedas hacer zoom y moverte!\n\ngrafico_temperatura_ruido.display()\n\n\n\n\n\n\n\n\nimport altair as alt\nimport pandas as pd\n\n# 1. Configuración de estilo\nalt.theme.enable('fivethirtyeight')\n\n# --- CONSTRUCCIÓN DEL GRÁFICO (Strip Plot) ---\n\nbase = alt.Chart(df_final).encode(\n    y=alt.Y('Clima:N', title=None, sort='-x'), # Ordenamos climas por nivel de ruido\n    x=alt.X('Medición (dB):Q', title='Nivel de Ruido (dB)', scale=alt.Scale(zero=False))\n)\n\n# Capa 1: Nube de todos los puntos (pequeños y transparentes)\npuntos_fondo = base.mark_tick(opacity=0.2, color='gray').encode(\n    color=alt.condition(\n        'datum[\"Medición (dB)\"] &gt; 70', # Resaltamos los puntos ruidosos\n        alt.value('#e74c3c'),\n        alt.value('gray')\n    )\n)\n\n# Capa 2: Barra gruesa que marca el promedio de cada clima\nbarras_promedio = base.mark_tick(color='#1a1a1a', thickness=4, size=40).encode(\n    x='mean(Medición (dB)):Q',\n    tooltip=[\n        alt.Tooltip('Clima'),\n        alt.Tooltip('mean(Medición (dB)):Q', format='.1f', title='Ruido Promedio (dB)')\n    ]\n)\n\n# Unimos y damos título\ngrafico_clima_impacto = (puntos_fondo + barras_promedio).properties(\n    width=800, height=500,\n    title=alt.TitleParams(\n        \"Impacto del Clima en la Contaminación Acústica\", \n        subtitle=\"Cada marca gris es una hora real; la barra negra es el promedio del clima\"\n    )\n)\n\ngrafico_clima_impacto.display()\n\n\n\n\n\n\n\n\nimport altair as alt\nimport pandas as pd\n\n# 1. Preparación de los datos (Igual que antes)\ncols_interes = ['Medición (dB)', 'Temperatura (°C)', 'Hora']\ndf_corr = df_final[cols_interes].corr().stack().reset_index()\ndf_corr.columns = ['Variable 1', 'Variable 2', 'Correlación']\n\n# 2. CREACIÓN DEL MAPA DE CALOR CORREGIDO\ngrafico_corr = alt.Chart(df_corr).mark_rect().encode(\n    x=alt.X('Variable 1:N', title=None),\n    y=alt.Y('Variable 2:N', title=None),\n    color=alt.Color('Correlación:Q', \n                    scale=alt.Scale(scheme='redblue', domain=[-1, 1]), # Nombre corregido a 'redblue'\n                    title=\"Fuerza\"),\n    tooltip=[\n        alt.Tooltip('Variable 1'),\n        alt.Tooltip('Variable 2'),\n        alt.Tooltip('Correlación', format='.2f')\n    ]\n).properties(\n    width=400,\n    height=400,\n    title=alt.TitleParams(\n        \"Matriz de Correlación: ¿Qué influye más?\",\n        subtitle=\"Rojo: Relación directa | Azul: Relación inversa\"\n    )\n)\n\n# Texto con los valores para que sea fácil de leer\ntexto = grafico_corr.mark_text(baseline='middle').encode(\n    text=alt.Text('Correlación:Q', format='.2f'),\n    color=alt.condition(\n        alt.abs(alt.datum.Correlación) &gt; 0.5, # Si es muy fuerte, texto blanco\n        alt.value('white'),\n        alt.value('black')\n    )\n)\n\n(grafico_corr + texto).display()\n\n\n---------------------------------------------------------------------------\nAttributeError                            Traceback (most recent call last)\nCell In[17], line 34\n     30 # Texto con los valores para que sea fácil de leer\n     31 texto = grafico_corr.mark_text(baseline='middle').encode(\n     32     text=alt.Text('Correlación:Q', format='.2f'),\n     33     color=alt.condition(\n---&gt; 34         alt.abs(alt.datum.Correlación) &gt; 0.5, # Si es muy fuerte, texto blanco\n     35         alt.value('white'),\n     36         alt.value('black')\n     37     )\n\nFile c:\\Users\\carlo\\Documents\\Actividad_2\\.venv\\Lib\\site-packages\\altair\\__init__.py:704, in __getattr__(name)\n    702 else:\n    703     msg = f\"module {__name__!r} has no attribute {name!r}\"\n--&gt; 704     raise AttributeError(msg)\n\nAttributeError: module 'altair' has no attribute 'abs'"
+  }
+]

@@ -198,14 +198,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="importación-de-librerías" class="level2">
 <h2 class="anchored" data-anchor-id="importación-de-librerías">Importación de librerías</h2>
-<div id="cfabc550" class="cell" data-execution_count="1">
+<div id="08b394fc" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> altair <span class="im">as</span> alt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="configuración-de-altair" class="level2">
 <h2 class="anchored" data-anchor-id="configuración-de-altair">Configuración de Altair</h2>
-<div id="0f7a5029" class="cell" data-execution_count="2">
+<div id="5a3eaa60" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Desactivar el límite máximo de filas de Altair </span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>alt.data_transformers.disable_max_rows()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -215,7 +215,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="cargar-de-datos" class="level2">
 <h2 class="anchored" data-anchor-id="cargar-de-datos">Cargar de datos</h2>
-<div id="548e6763" class="cell" data-execution_count="3">
+<div id="f73bd79c" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargar los datos</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>df_ruido <span class="op">=</span> pd.read_csv(<span class="st">'Ruido_con_NaN.csv'</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>df_clima <span class="op">=</span> pd.read_csv(<span class="st">'Clima - Hoja 1.csv'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -223,7 +223,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="base-de-datos" class="level2">
 <h2 class="anchored" data-anchor-id="base-de-datos">Base de datos</h2>
-<div id="17754de6" class="cell" data-execution_count="4">
+<div id="3a387a99" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualizacón de la base de datos de ruido</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>df_ruido.head() </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
@@ -276,7 +276,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<div id="7e4e214f" class="cell" data-execution_count="5">
+<div id="ea5364a3" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualizacón de la base de datos del clima</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>df_clima.head() </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
@@ -344,7 +344,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="informacion-de-los-datos-de-ruido" class="level2">
 <h2 class="anchored" data-anchor-id="informacion-de-los-datos-de-ruido">Informacion de los datos de ruido</h2>
-<div id="712e5402" class="cell" data-execution_count="6">
+<div id="7c2a9f86" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Informacion de los datos</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>df_ruido.info()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -363,7 +363,7 @@ memory usage: 17.6 KB</code></pre>
 </section>
 <section id="informacion-de-los-datos-climáticos" class="level2">
 <h2 class="anchored" data-anchor-id="informacion-de-los-datos-climáticos">Informacion de los datos climáticos</h2>
-<div id="080e3746" class="cell" data-execution_count="7">
+<div id="6ef1ca73" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Información los datos</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>df_clima.info()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -384,14 +384,14 @@ memory usage: 29.2 KB</code></pre>
 </section>
 <section id="preparación-de-datos-ruido" class="level2">
 <h2 class="anchored" data-anchor-id="preparación-de-datos-ruido">Preparación de datos (Ruido)</h2>
-<div id="25aae8d2" class="cell" data-execution_count="8">
+<div id="4be1b5a5" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Preparar el dataset de Ruido</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>df_ruido[<span class="st">'Fecha'</span>] <span class="op">=</span> pd.to_datetime(df_ruido[<span class="st">'Fecha'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="preparación-de-datos-clima" class="level2">
 <h2 class="anchored" data-anchor-id="preparación-de-datos-clima">Preparación de datos (Clima)</h2>
-<div id="73645bf3" class="cell" data-execution_count="9">
+<div id="01a1f631" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Preparar el dataset de Clima</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Procedemos a darle el typo correspondiente y a cambiar las comas por puntos</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>df_clima[<span class="st">'Temperatura (°C)'</span>] <span class="op">=</span> pd.to_numeric(</span>
@@ -408,21 +408,21 @@ memory usage: 29.2 KB</code></pre>
 <span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>df_clima[<span class="st">'Hora'</span>] <span class="op">=</span> pd.to_datetime(df_clima[<span class="st">'Hora'</span>], errors<span class="op">=</span><span class="st">'coerce'</span>).dt.hour</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>C:\Users\carlo\AppData\Local\Temp\ipykernel_9268\3993632116.py:15: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
+<pre><code>C:\Users\carlo\AppData\Local\Temp\ipykernel_10788\3993632116.py:15: UserWarning: Could not infer format, so each element will be parsed individually, falling back to `dateutil`. To ensure parsing is consistent and as-expected, please specify a format.
   df_clima['Hora'] = pd.to_datetime(df_clima['Hora'], errors='coerce').dt.hour</code></pre>
 </div>
 </div>
 </section>
 <section id="unión-de-datasets" class="level2">
 <h2 class="anchored" data-anchor-id="unión-de-datasets">Unión de datasets</h2>
-<div id="ddaa49da" class="cell" data-execution_count="10">
+<div id="c8004284" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Unión de ambos datasets</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>df_final <span class="op">=</span> pd.merge(df_ruido, df_clima, on<span class="op">=</span>[<span class="st">'Fecha'</span>, <span class="st">'Hora'</span>], how<span class="op">=</span><span class="st">'left'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="conteo-de-valores-nan" class="level2">
 <h2 class="anchored" data-anchor-id="conteo-de-valores-nan">Conteo de valores NaN</h2>
-<div id="9d9dba18" class="cell" data-execution_count="11">
+<div id="9f6a26cb" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Conteo de valores NaN</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>nulos_antes <span class="op">=</span> df_final[<span class="st">'Medición (dB)'</span>].isna().<span class="bu">sum</span>()</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -436,7 +436,7 @@ Cantidad de valores NaN (horas sin datos de ruido): 97</code></pre>
 </section>
 <section id="promedio-global-de-ruido" class="level2">
 <h2 class="anchored" data-anchor-id="promedio-global-de-ruido">Promedio global de ruido</h2>
-<div id="cdcceb3e" class="cell" data-execution_count="12">
+<div id="83009cb3" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calcular el promedio global de ruido para rellenar los valores faltantes</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>media_ruido <span class="op">=</span> df_final[<span class="st">'Medición (dB)'</span>].mean()</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -448,14 +448,14 @@ Cantidad de valores NaN (horas sin datos de ruido): 97</code></pre>
 </section>
 <section id="imputación-de-valores-faltantes" class="level2">
 <h2 class="anchored" data-anchor-id="imputación-de-valores-faltantes">Imputación de valores faltantes</h2>
-<div id="ee737e74" class="cell" data-execution_count="13">
+<div id="d0ce53f2" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rellenar los valores NaN con esta media</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>df_final[<span class="st">'Medición (dB)'</span>] <span class="op">=</span> df_final[<span class="st">'Medición (dB)'</span>].fillna(media_ruido)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="verificación-de-imputación" class="level2">
 <h2 class="anchored" data-anchor-id="verificación-de-imputación">Verificación de imputación</h2>
-<div id="b3b8f1e0" class="cell" data-execution_count="14">
+<div id="c067d131" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Comprobar que no hay nan</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>nulos_despues <span class="op">=</span> df_final[<span class="st">'Medición (dB)'</span>].isna().<span class="bu">sum</span>()</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -467,7 +467,7 @@ Cantidad de valores NaN (horas sin datos de ruido): 97</code></pre>
 </section>
 <section id="vista-previa-del-dataset-final" class="level2">
 <h2 class="anchored" data-anchor-id="vista-previa-del-dataset-final">Vista previa del dataset final</h2>
-<div id="fc5b56a5" class="cell" data-execution_count="15">
+<div id="060d7aa1" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mostrar las primeras filas para verificar</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>df_final.head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
